@@ -1,7 +1,7 @@
 import { Link } from "@tanstack/react-router";
 import { useState, useEffect, useMemo, useRef } from "react";
 import { motion, AnimatePresence, PanInfo } from "framer-motion";
-import { ChevronDown } from "lucide-react";
+import { Moon, Settings2, Sun } from "lucide-react";
 import { getMorningAdhkar, getEveningAdhkar, type SessionType, type Dhikr } from "@/data/adhkar";
 import { BreathingCircle } from "@/components/BreathingCircle";
 import { DhikrFadl } from "@/components/DhikrFadl";
@@ -29,6 +29,7 @@ import {
   AlertDialogHeader,
   AlertDialogTitle,
 } from "@/components/ui/alert-dialog";
+import { Button } from "@/components/ui/button";
 
 interface SessionState {
   index: number;
@@ -191,8 +192,8 @@ const Index = ({ initialTab, pageHeading, pageSubheading }: IndexProps = {}) => 
   const isLight = theme === "light";
   const isMobile = useIsMobile();
   const mobileFocus = isMobile && focusMode;
-  // على الموبايل: الإعدادات ظاهرة حتى يبدأ القارئ، ثم تُطوى ويبقى سهم لإظهارها.
-  const [settingsOpen, setSettingsOpen] = useState(true);
+  // Keep the reading surface clear by default; all utility controls remain one tap away.
+  const [settingsOpen, setSettingsOpen] = useState(false);
   const [settingsAnnounce, setSettingsAnnounce] = useState("");
   const settingsToggleRef = useRef<HTMLButtonElement>(null);
   const settingsPanelRef = useRef<HTMLDivElement>(null);
@@ -217,6 +218,24 @@ const Index = ({ initialTab, pageHeading, pageSubheading }: IndexProps = {}) => 
   const collapseOnRead = () => {
     if (isMobile && settingsOpen) changeSettings(false, "auto");
   };
+
+  const settingsToggle = !focusMode ? (
+    <Button
+      ref={settingsToggleRef}
+      type="button"
+      variant="outline"
+      size="sm"
+      onClick={() => changeSettings(!settingsOpen, "user")}
+      aria-expanded={settingsOpen}
+      aria-controls="reading-settings"
+      aria-label={settingsOpen ? "إخفاء الإعدادات" : "إظهار الإعدادات"}
+      title={settingsOpen ? "إخفاء الإعدادات" : "إعدادات القراءة"}
+      className="min-h-11 shrink-0 rounded-full border-border/50 bg-secondary/30 px-3 font-naskh text-xs text-muted-foreground hover:text-primary"
+    >
+      <Settings2 className="h-4 w-4" aria-hidden="true" />
+      <span>الإعدادات</span>
+    </Button>
+  ) : null;
 
   // وضع التركيز المُقفل: بلا قوائم ولا مخارج ظاهرة، ولا تمرير للصفحة.
   const [locked, setLocked] = useState(false);
@@ -520,26 +539,29 @@ const Index = ({ initialTab, pageHeading, pageSubheading }: IndexProps = {}) => 
             className="relative z-10 flex flex-col items-center w-full flex-1"
           >
             {/* Header */}
-            <header className={`text-center px-6 safe-area-top ${locked || mobileFocus ? "hidden" : focusMode ? "pt-3 pb-0.5" : "pt-6 sm:pt-8 pb-1"}`}>
+            <header className={`w-full px-4 sm:px-6 safe-area-top ${locked || mobileFocus ? "hidden" : "pt-4 sm:pt-6 pb-2"}`}>
               {/* H1 — مرئي على الصفحات المخصّصة (الصباح/المساء)، ومخفي بصريًا على الجذر */}
               {pageHeading ? (
                 <motion.div
                   initial={{ opacity: 0, y: 10 }}
                   animate={{ opacity: 1, y: 0 }}
                   transition={{ duration: 1, delay: 0.15 }}
-                  className="flex flex-col items-center gap-1"
+                  className="mx-auto grid max-w-4xl grid-cols-[minmax(0,1fr)_auto] items-center gap-3"
                 >
-                  <h1 className="font-amiri text-3xl sm:text-4xl text-foreground tracking-wide">
-                    {pageHeading}
-                  </h1>
-                  {pageSubheading && (
-                    <p className="font-naskh text-xs sm:text-sm text-muted-foreground/60 tracking-wide">
-                      {pageSubheading}
+                  <div className="flex min-w-0 flex-col items-start gap-0.5">
+                    <h1 className="font-amiri text-2xl text-foreground sm:text-3xl">
+                      {pageHeading}
+                    </h1>
+                    {pageSubheading && (
+                      <p className="font-naskh text-xs text-muted-foreground/70 sm:text-sm">
+                        {pageSubheading}
+                      </p>
+                    )}
+                    <p className="font-naskh text-[10px] text-muted-foreground/50">
+                      تطبيق الذاكرين
                     </p>
-                  )}
-                  <p className="font-naskh text-[10px] text-muted-foreground/30 tracking-widest mt-1">
-                    تطبيق الذاكرين
-                  </p>
+                  </div>
+                  {settingsToggle}
                 </motion.div>
               ) : (
                 <>
@@ -550,21 +572,24 @@ const Index = ({ initialTab, pageHeading, pageSubheading }: IndexProps = {}) => 
                     initial={{ opacity: 0, y: 10 }}
                     animate={{ opacity: 1, y: 0 }}
                     transition={{ duration: 1, delay: 0.2 }}
-                    className="flex flex-col items-center gap-0.5"
-                    aria-hidden="true"
+                    className="mx-auto grid max-w-4xl grid-cols-[minmax(0,1fr)_auto] items-center gap-3"
                   >
-                    <p className={`font-amiri text-foreground tracking-wide transition-all ${focusMode ? "text-xl sm:text-2xl" : "text-3xl sm:text-4xl"}`}>
-                      الذاكرين
-                    </p>
-                    {!focusMode && (
-                      <p className="font-naskh text-[11px] text-muted-foreground/40 tracking-widest">
+                    <div className="min-w-0 text-start" aria-hidden="true">
+                      <p className="font-amiri text-2xl text-foreground sm:text-3xl">
+                        الذاكرين
+                      </p>
+                      <p className="font-naskh text-[11px] text-muted-foreground/70">
                         حصّن يومك بذكر الله
                       </p>
-                    )}
+                    </div>
+                    {settingsToggle}
                   </motion.div>
                 </>
               )}
             </header>
+            <div role="status" aria-live="polite" aria-atomic="true" className="sr-only">
+              {settingsAnnounce}
+            </div>
 
             {/* Header chrome — hidden in Focus Mode */}
             <AnimatePresence initial={false}>
@@ -579,7 +604,7 @@ const Index = ({ initialTab, pageHeading, pageSubheading }: IndexProps = {}) => 
                 >
                   {/* Top controls: font size + accessibility + reminders + theme */}
                   <AnimatePresence initial={false}>
-                    {(!isMobile || settingsOpen) && (
+                    {settingsOpen && (
                       <motion.div
                         key="settings"
                         id="reading-settings"
@@ -590,7 +615,7 @@ const Index = ({ initialTab, pageHeading, pageSubheading }: IndexProps = {}) => 
                         animate={{ opacity: 1, height: "auto" }}
                         exit={{ opacity: 0, height: 0 }}
                         transition={{ duration: 0.35, ease: "easeInOut" }}
-                        className="flex w-full flex-col items-center gap-2 px-4 pt-2"
+                        className="mx-auto flex w-full max-w-4xl flex-col items-center gap-2 px-4 pt-1.5 pb-2"
                       >
                         <div role="group" aria-label="تنسيق القراءة" className="flex w-full flex-wrap items-center justify-center gap-2 border-b border-border/30 pb-2">
                           <FontSizeControl />
@@ -603,69 +628,51 @@ const Index = ({ initialTab, pageHeading, pageSubheading }: IndexProps = {}) => 
                           <ThemeToggle />
                           <Link to="/azkar-baad-salah" className="min-h-11 rounded-full border border-border/50 px-3 py-2 font-naskh text-xs text-muted-foreground hover:text-primary inline-flex items-center">أذكار أخرى</Link>
                         </div>
+                        <div className="flex flex-wrap items-center justify-center gap-x-3 gap-y-1 border-t border-border/25 pt-1.5">
+                          <button
+                            type="button"
+                            role="switch"
+                            aria-checked={resumeEnabled}
+                            onClick={toggleResume}
+                            title="عند التفعيل يعود التطبيق لآخر ذكر توقفت عنده بعد إغلاق الصفحة أو إعادة تحميلها"
+                            className="text-muted-foreground/70 hover:text-muted-foreground transition-colors text-[11px] font-naskh px-2 py-1"
+                          >
+                            {resumeEnabled ? "✓ الاستئناف من آخر ذكر: مفعّل" : "الاستئناف من آخر ذكر: متوقف"}
+                          </button>
+                          {(morningState.index > 0 || morningState.rep > 0 || morningState.completed ||
+                            eveningState.index > 0 || eveningState.rep > 0 || eveningState.completed) && (
+                            <button
+                              type="button"
+                              onClick={resetProgress}
+                              className="text-muted-foreground/60 hover:text-muted-foreground transition-colors text-[11px] font-naskh px-2 py-1"
+                            >
+                              نَسخ التقدم
+                            </button>
+                          )}
+                        </div>
                       </motion.div>
                     )}
                   </AnimatePresence>
-                  {isMobile && (
-                    <div className="flex justify-center w-full">
-                      <button
-                        type="button"
-                        ref={settingsToggleRef}
-                        onClick={() => changeSettings(!settingsOpen, "user")}
-                        aria-expanded={settingsOpen}
-                        aria-controls="reading-settings"
-                        aria-label={settingsOpen ? "إخفاء إعدادات القراءة" : "إظهار إعدادات القراءة"}
-                        className="flex items-center gap-1 min-h-11 px-4 rounded-full text-gold/70 focus-visible:outline-2 focus-visible:outline-gold hover:text-gold font-naskh text-[11px] transition-colors"
-                      >
-                        <ChevronDown className={`w-4 h-4 transition-transform duration-300 ${settingsOpen ? "rotate-180" : ""}`} />
-                        <span aria-hidden="true">{settingsOpen ? "إخفاء الإعدادات" : "الإعدادات"}</span>
-                      </button>
-                      <div role="status" aria-live="polite" aria-atomic="true" className="sr-only">
-                        {settingsAnnounce}
-                      </div>
-                    </div>
-                  )}
 
                   {/* Tab switcher */}
                   <nav
-                    className="flex items-center justify-center gap-1 px-4 py-2 w-full"
+                    className="mx-auto flex w-full max-w-sm items-center justify-center gap-1 rounded-full border border-border/40 bg-secondary/20 p-1"
                     aria-label="اختر نوع الأذكار"
                   >
                     <TabButton
                       active={activeTab === "morning"}
                       onClick={() => enterFocus("morning")}
-                      icon="☀️"
+                      icon="morning"
                       label="الصباح"
                     />
                     <TabButton
                       active={activeTab === "evening"}
                       onClick={() => enterFocus("evening")}
-                      icon="🌙"
+                      icon="evening"
                       label="المساء"
                     />
                   </nav>
 
-                  <div className="flex justify-center items-center gap-2 pb-1">
-                    <button
-                      type="button"
-                      role="switch"
-                      aria-checked={resumeEnabled}
-                      onClick={toggleResume}
-                      title="عند التفعيل يعود التطبيق لآخر ذكر توقفت عنده بعد إغلاق الصفحة أو إعادة تحميلها"
-                      className="text-muted-foreground/40 hover:text-muted-foreground/70 transition-colors text-[11px] font-naskh px-2 py-1"
-                    >
-                      {resumeEnabled ? "✓ الاستئناف من آخر ذكر: مفعّل" : "الاستئناف من آخر ذكر: متوقف"}
-                    </button>
-                    {(morningState.index > 0 || morningState.rep > 0 || morningState.completed ||
-                      eveningState.index > 0 || eveningState.rep > 0 || eveningState.completed) && (
-                      <button
-                        onClick={resetProgress}
-                        className="text-muted-foreground/30 hover:text-muted-foreground/60 transition-colors text-[11px] font-naskh px-2 py-1"
-                      >
-                        نَسخ التقدم
-                      </button>
-                    )}
-                  </div>
                 </motion.div>
               )}
             </AnimatePresence>
@@ -783,19 +790,19 @@ const Index = ({ initialTab, pageHeading, pageSubheading }: IndexProps = {}) => 
   );
 };
 
-function TabButton({ active, onClick, icon, label }: { active: boolean; onClick: () => void; icon: string; label: string }) {
+function TabButton({ active, onClick, icon, label }: { active: boolean; onClick: () => void; icon: "morning" | "evening"; label: string }) {
   return (
     <button
       onClick={onClick}
       aria-pressed={active}
-      className={`relative flex items-center gap-1 px-3 py-1.5 sm:gap-1.5 sm:px-5 sm:py-2 rounded-full transition-all duration-300 font-naskh text-xs sm:text-sm whitespace-nowrap ${
+      className={`relative flex min-h-11 flex-1 items-center justify-center gap-2 rounded-full border px-4 font-naskh text-sm transition-all duration-200 ${
         active
-          ? "bg-primary/10 text-primary border border-primary/20 shadow-[0_0_12px_hsl(var(--primary)/0.1)]"
-          : "text-muted-foreground/40 hover:text-muted-foreground/60"
+          ? "border-primary/25 bg-primary/10 text-primary"
+          : "border-transparent text-muted-foreground hover:bg-secondary/50 hover:text-foreground"
       }`}
       aria-current={active ? "page" : undefined}
     >
-      <span className="text-[11px] sm:text-sm">{icon}</span>
+      <span aria-hidden="true">{icon === "morning" ? <Sun className="h-4 w-4" /> : <Moon className="h-4 w-4" />}</span>
       <span>{label}</span>
     </button>
   );
@@ -1123,7 +1130,7 @@ function InlineSession({
       >
         <div className={`flex items-center gap-1.5 min-w-0 ${locked || mobileFocus ? "hidden" : ""}`}>
           {focusMode && <FocusFontControl />}
-          <AccessibilityToggle compact />
+          {focusMode && <AccessibilityToggle compact />}
           {canGoPrev && (
             <button
               onClick={() => setConfirmRestart(true)}
@@ -1182,17 +1189,6 @@ function InlineSession({
             transition={{ duration: 0.6, ease: "easeOut" }}
           />
         </div>
-        {!mobileFocus && (
-          <motion.p
-            key={type}
-            initial={{ opacity: 0, y: -4 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.25, ease: "easeOut" }}
-            className="pt-2 text-center text-[11px] font-naskh text-muted-foreground/35"
-          >
-            {sessionLabel}
-          </motion.p>
-        )}
       </div>
 
       {/* Main content - scrollable */}
