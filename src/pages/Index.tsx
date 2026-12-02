@@ -30,6 +30,7 @@ import {
   AlertDialogTitle,
 } from "@/components/ui/alert-dialog";
 import { Button } from "@/components/ui/button";
+import { Switch } from "@/components/ui/switch";
 
 interface SessionState {
   index: number;
@@ -629,25 +630,29 @@ const Index = ({ initialTab, pageHeading, pageSubheading }: IndexProps = {}) => 
                           <Link to="/azkar-baad-salah" className="min-h-11 rounded-full border border-border/50 px-3 py-2 font-naskh text-xs text-muted-foreground hover:text-primary inline-flex items-center">أذكار أخرى</Link>
                         </div>
                         <div className="flex flex-wrap items-center justify-center gap-x-3 gap-y-1 border-t border-border/25 pt-1.5">
-                          <button
-                            type="button"
-                            role="switch"
-                            aria-checked={resumeEnabled}
-                            onClick={toggleResume}
-                            title="عند التفعيل يعود التطبيق لآخر ذكر توقفت عنده بعد إغلاق الصفحة أو إعادة تحميلها"
-                            className="text-muted-foreground/70 hover:text-muted-foreground transition-colors text-[11px] font-naskh px-2 py-1"
-                          >
-                            {resumeEnabled ? "✓ الاستئناف من آخر ذكر: مفعّل" : "الاستئناف من آخر ذكر: متوقف"}
-                          </button>
+                          <div className="flex items-center gap-2">
+                            <Switch
+                              id="resume-last-dhikr"
+                              checked={resumeEnabled}
+                              onCheckedChange={toggleResume}
+                              aria-label="الاستئناف من آخر ذكر"
+                              title="عند التفعيل يعود التطبيق لآخر ذكر توقفت عنده بعد إغلاق الصفحة أو إعادة تحميلها"
+                            />
+                            <label htmlFor="resume-last-dhikr" className="font-naskh text-[11px] text-muted-foreground">
+                              {resumeEnabled ? "الاستئناف مفعّل" : "الاستئناف متوقف"}
+                            </label>
+                          </div>
                           {(morningState.index > 0 || morningState.rep > 0 || morningState.completed ||
                             eveningState.index > 0 || eveningState.rep > 0 || eveningState.completed) && (
-                            <button
+                            <Button
                               type="button"
+                              variant="ghost"
+                              size="sm"
                               onClick={resetProgress}
-                              className="text-muted-foreground/60 hover:text-muted-foreground transition-colors text-[11px] font-naskh px-2 py-1"
+                              className="font-naskh text-[11px] text-muted-foreground/80 hover:text-foreground"
                             >
                               نَسخ التقدم
-                            </button>
+                            </Button>
                           )}
                         </div>
                       </motion.div>
@@ -792,7 +797,9 @@ const Index = ({ initialTab, pageHeading, pageSubheading }: IndexProps = {}) => 
 
 function TabButton({ active, onClick, icon, label }: { active: boolean; onClick: () => void; icon: "morning" | "evening"; label: string }) {
   return (
-    <button
+    <Button
+      type="button"
+      variant="ghost"
       onClick={onClick}
       aria-pressed={active}
       className={`relative flex min-h-11 flex-1 items-center justify-center gap-2 rounded-full border px-4 font-naskh text-sm transition-all duration-200 ${
@@ -804,7 +811,7 @@ function TabButton({ active, onClick, icon, label }: { active: boolean; onClick:
     >
       <span aria-hidden="true">{icon === "morning" ? <Sun className="h-4 w-4" /> : <Moon className="h-4 w-4" />}</span>
       <span>{label}</span>
-    </button>
+    </Button>
   );
 }
 
@@ -1178,6 +1185,7 @@ function InlineSession({
           <span
             className="text-[10px] font-naskh text-primary/70 tabular-nums tracking-wider"
             aria-hidden="true"
+            dir="ltr"
           >
             {currentIndex + 1} <span className="text-primary/30">/</span> {adhkarList.length}
           </span>
